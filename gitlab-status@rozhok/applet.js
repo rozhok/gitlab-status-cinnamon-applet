@@ -251,8 +251,13 @@ GitLabStatusApplet.prototype = {
       });
       item.addActor(label);
 
-      // URL to open when clicked
-      item.connect("activate", function () {
+      // Left click (or Enter) opens the pipeline, right click copies its URL
+      item.connect("activate", function (_item, event) {
+        if (event && event.type() === Clutter.EventType.BUTTON_RELEASE &&
+          event.get_button() === Clutter.BUTTON_SECONDARY) {
+          St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, pipeline.url);
+          return;
+        }
         Util.spawnCommandLine("xdg-open " + pipeline.url);
       });
 
